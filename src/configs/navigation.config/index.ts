@@ -26,4 +26,15 @@ navigationConfig.push({
     subMenu: [],
 })
 
+navigationConfig.push({
+    key: 'academicTemplates',
+    path: '/admin/templates',
+    title: 'الگوهای آموزشی',
+    translateKey: 'nav.academicTemplates',
+    icon: 'academicTemplates',
+    type: NAV_ITEM_TYPE_ITEM,
+    authority: [ADMIN],
+    subMenu: [],
+})
+
 export default navigationConfig

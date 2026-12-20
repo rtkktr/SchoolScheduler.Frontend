@@ -22,5 +22,11 @@ export const protectedRoutes: Routes = [
         component: lazy(() => import('@/views/admin/schools')),
         authority: [ADMIN],
     },
+    {
+        key: 'academicTemplates',
+        path: '/admin/templates',
+        component: lazy(() => import('@/views/admin/templates')),
+        authority: [ADMIN],
+    },
     ...othersRoute,
 ]
