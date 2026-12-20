@@ -1,9 +1,7 @@
-export const apiPrefix = '/api'
-
 const endpointConfig = {
-    signIn: '/sign-in',
-    signOut: '/sign-out',
-    signUp: '/sign-up',
+    signIn: '/Account/Login',
+    refresh: '/Account/Refresh',
+    signOut: '/Account/Logout',
     forgotPassword: '/forgot-password',
     resetPassword: '/reset-password',
 }

@@ -5,9 +5,8 @@ import FallbackRoute from './FallbackRoute'
 import AppRoute from './AppRoute'
 import PageContainer from '@/components/template/PageContainer'
 import { protectedRoutes, publicRoutes } from '@/configs/routes.config'
-import appConfig from '@/configs/app.config'
 import { useAuth } from '@/auth'
-import { Routes, Route, Navigate } from 'react-router'
+import { Routes, Route } from 'react-router'
 import type { LayoutType } from '@/@types/theme'
 
 interface ViewsProps {
@@ -17,18 +16,12 @@ interface ViewsProps {
 
 type AllRoutesProps = ViewsProps
 
-const { authenticatedEntryPath } = appConfig
-
 const AllRoutes = (props: AllRoutesProps) => {
     const { user } = useAuth()
 
     return (
         <Routes>
-            <Route path="/" element={<PublicRoute />}>
-                <Route
-                    index
-                    element={<FallbackRoute />}
-                />
+            <Route element={<PublicRoute />}>
                 {publicRoutes.map((route) => (
                     <Route
                         key={route.path}
@@ -43,11 +36,7 @@ const AllRoutes = (props: AllRoutesProps) => {
                     />
                 ))}
             </Route>
-            <Route path="/" element={<ProtectedRoute />}>
-                <Route
-                    index
-                    element={<Navigate replace to={authenticatedEntryPath} />}
-                />
+            <Route element={<ProtectedRoute />}>
                 {protectedRoutes.map((route, index) => (
                     <Route
                         key={route.key + index}
@@ -68,8 +57,8 @@ const AllRoutes = (props: AllRoutesProps) => {
                         }
                     />
                 ))}
-                <Route path="*" element={<Navigate replace to="/" />} />
             </Route>
+            <Route path="*" element={<FallbackRoute />} />
         </Routes>
     )
 }

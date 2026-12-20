@@ -1,13 +1,10 @@
-import { Navigate, Outlet } from 'react-router'
-import appConfig from '@/configs/app.config'
+import { Outlet } from 'react-router'
 import { useAuth } from '@/auth'
-
-const { authenticatedEntryPath } = appConfig
+import FallbackRoute from './FallbackRoute'
 
 const PublicRoute = () => {
     const { authenticated } = useAuth()
-
-    return authenticated ? <Navigate to={authenticatedEntryPath} /> : <Outlet />
+    return authenticated ? <FallbackRoute /> : <Outlet />
 }
 
 export default PublicRoute

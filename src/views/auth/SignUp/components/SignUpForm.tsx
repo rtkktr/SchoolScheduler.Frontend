@@ -2,13 +2,14 @@ import { useState } from 'react'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import { FormItem, Form } from '@/components/ui/Form'
-import { useAuth } from '@/auth'
+import type { AuthResult } from '@/@types/auth'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import type { CommonProps } from '@/@types/common'
 
 interface SignUpFormProps extends CommonProps {
+    signUp?: (values: Omit<SignUpFormSchema, 'confirmPassword'>) => AuthResult
     disableSubmit?: boolean
     setMessage?: (message: string) => void
 }
@@ -25,7 +26,9 @@ const validationSchema = z
         email: z.email({ message: 'لطفا یک ایمیل معتبر وارد کنید' }),
         userName: z.string().min(1, { message: 'لطفا نام خود را وارد کنید' }),
         password: z.string().min(1, { message: 'رمز عبور الزامی است' }),
-        confirmPassword: z.string().min(1, { message: 'تایید رمز عبور الزامی است' }),
+        confirmPassword: z
+            .string()
+            .min(1, { message: 'تایید رمز عبور الزامی است' }),
     })
     .refine((data) => data.password === data.confirmPassword, {
         message: 'رمز عبور مطابقت ندارد',
@@ -37,7 +40,7 @@ const SignUpForm = (props: SignUpFormProps) => {
 
     const [isSubmitting, setSubmitting] = useState<boolean>(false)
 
-    const { signUp } = useAuth()
+    const { signUp } = props
 
     const {
         handleSubmit,
@@ -45,18 +48,18 @@ const SignUpForm = (props: SignUpFormProps) => {
         control,
     } = useForm<SignUpFormSchema>({
         resolver: zodResolver(validationSchema),
-        defaultValues:{
+        defaultValues: {
             confirmPassword: '',
             email: '',
             password: '',
             userName: '',
-        }
+        },
     })
 
     const onSignUp = async (values: SignUpFormSchema) => {
         const { userName, password, email } = values
 
-        if (!disableSubmit) {
+        if (!disableSubmit && signUp) {
             setSubmitting(true)
             const result = await signUp({ userName, password, email })
 

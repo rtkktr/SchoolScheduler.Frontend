@@ -1,126 +1,93 @@
-import { useState } from 'react'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import { FormItem, Form } from '@/components/ui/Form'
 import PasswordInput from '@/components/shared/PasswordInput'
-import classNames from '@/utils/classNames'
 import { useAuth } from '@/auth'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import type { CommonProps } from '@/@types/common'
-import type { ReactNode } from 'react'
-
-interface SignInFormProps extends CommonProps {
-    disableSubmit?: boolean
-    passwordHint?: string | ReactNode
-    setMessage?: (message: string) => void
-}
-
-type SignInFormSchema = {
-    email: string
-    password: string
-}
+import type { SignInCredential } from '@/@types/auth'
 
 const validationSchema = z.object({
-    email: z
-        .string()
-        .min(1, { message: 'لطفا ایمیل خود را وارد کنید' }),
-    password: z
-        .string()
-        .min(1, { message: 'لطفا رمز عبور خود را وارد کنید' }),
+    username: z.string().trim().min(1, 'لطفاً نام کاربری خود را وارد کنید.'),
+    password: z.string().min(1, 'لطفاً رمز عبور خود را وارد کنید.'),
 })
 
-const SignInForm = (props: SignInFormProps) => {
-    const [isSubmitting, setSubmitting] = useState<boolean>(false)
+type SignInFormProps = {
+    setMessage: (message: string) => void
+}
 
-    const { disableSubmit = false, className, setMessage, passwordHint } = props
-
+const SignInForm = ({ setMessage }: SignInFormProps) => {
+    const { signIn } = useAuth()
     const {
         handleSubmit,
-        formState: { errors },
+        formState: { errors, isSubmitting },
         control,
-    } = useForm<SignInFormSchema>({
-        defaultValues: {
-            email: 'admin-01@ecme.com',
-            password: '123Qwe',
-        },
+    } = useForm<SignInCredential>({
+        defaultValues: { username: '', password: '' },
         resolver: zodResolver(validationSchema),
     })
 
-    const { signIn } = useAuth()
-
-    const onSignIn = async (values: SignInFormSchema) => {
-        const { email, password } = values
-
-        if (!disableSubmit) {
-            setSubmitting(true)
-
-            const result = await signIn({ email, password })
-
-            if (result?.status === 'failed') {
-                setMessage?.(result.message)
-            }
+    const onSignIn = async (values: SignInCredential) => {
+        setMessage('')
+        const result = await signIn(values)
+        if (result.status === 'failed') {
+            setMessage(result.message)
         }
-
-        setSubmitting(false)
     }
 
     return (
-        <div className={className}>
-            <Form onSubmit={handleSubmit(onSignIn)}>
-                <FormItem
-                    label="ایمیل"
-                    invalid={Boolean(errors.email)}
-                    errorMessage={errors.email?.message}
-                >
-                    <Controller
-                        name="email"
-                        control={control}
-                        render={({ field }) => (
-                            <Input
-                                type="email"
-                                placeholder="ایمیل"
-                                autoComplete="off"
-                                {...field}
-                            />
-                        )}
-                    />
-                </FormItem>
-                <FormItem
-                    label="رمز عبور"
-                    invalid={Boolean(errors.password)}
-                    errorMessage={errors.password?.message}
-                    className={classNames(
-                        passwordHint ? 'mb-0' : '',
-                        errors.password?.message ? 'mb-8' : '',
+        <Form onSubmit={handleSubmit(onSignIn)}>
+            <FormItem
+                label="نام کاربری"
+                htmlFor="username"
+                invalid={Boolean(errors.username)}
+                errorMessage={errors.username?.message}
+            >
+                <Controller
+                    name="username"
+                    control={control}
+                    render={({ field }) => (
+                        <Input
+                            id="username"
+                            placeholder="نام کاربری"
+                            autoComplete="username"
+                            autoCapitalize="none"
+                            spellCheck={false}
+                            {...field}
+                        />
                     )}
-                >
-                    <Controller
-                        name="password"
-                        control={control}
-                        rules={{ required: true }}
-                        render={({ field }) => (
-                            <PasswordInput
-                                type="text"
-                                placeholder="رمز عبور"
-                                autoComplete="off"
-                                {...field}
-                            />
-                        )}
-                    />
-                </FormItem>
-                {passwordHint}
-                <Button
-                    block
-                    loading={isSubmitting}
-                    variant="solid"
-                    type="submit"
-                >
-                    {isSubmitting ? 'در حال ورود...' : 'ورود'}
-                </Button>
-            </Form>
-        </div>
+                />
+            </FormItem>
+            <FormItem
+                label="رمز عبور"
+                htmlFor="password"
+                invalid={Boolean(errors.password)}
+                errorMessage={errors.password?.message}
+            >
+                <Controller
+                    name="password"
+                    control={control}
+                    render={({ field }) => (
+                        <PasswordInput
+                            id="password"
+                            placeholder="رمز عبور"
+                            autoComplete="current-password"
+                            {...field}
+                        />
+                    )}
+                />
+            </FormItem>
+            <Button
+                block
+                loading={isSubmitting}
+                disabled={isSubmitting}
+                variant="solid"
+                type="submit"
+            >
+                {isSubmitting ? 'در حال ورود...' : 'ورود'}
+            </Button>
+        </Form>
     )
 }
 

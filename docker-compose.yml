@@ -1,0 +1,31 @@
+name: schoolscheduler-frontend
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-4173}:8080"
+    networks:
+      # Use the frontend bridge for published traffic, separate from the API bridge.
+      default:
+        gw_priority: 1
+      backend: {}
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/index.html"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  backend:
+    external: true
+    name: ${BACKEND_NETWORK:-schoolscheduler_schoolscheduler-network}

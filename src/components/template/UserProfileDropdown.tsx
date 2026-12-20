@@ -1,7 +1,7 @@
 import Avatar from '@/components/ui/Avatar'
 import Dropdown from '@/components/ui/Dropdown'
 import withHeaderItem from '@/utils/hoc/withHeaderItem'
-import { useSessionUser } from '@/store/authStore'
+import { dashboards } from '@/constants/roles.constant'
 import { Link } from 'react-router'
 import { PiUserDuotone, PiSignOutDuotone } from 'react-icons/pi'
 import { useAuth } from '@/auth'
@@ -16,24 +16,23 @@ type DropdownList = {
 const dropdownItemList: DropdownList[] = []
 
 const _UserDropdown = () => {
-    const { avatar, userName, email } = useSessionUser((state) => state.user)
-
-    const { signOut } = useAuth()
+    const { signOut, user } = useAuth()
 
     const handleSignOut = () => {
         signOut()
     }
 
-    const avatarProps = {
-        ...(avatar ? { src: avatar } : { icon: <PiUserDuotone /> }),
-    }
+    const avatarProps = { icon: <PiUserDuotone /> }
 
     return (
         <Dropdown
             className="flex"
             toggleClassName="flex items-center"
             renderTitle={
-                <div className="cursor-pointer flex items-center">
+                <div
+                    className="cursor-pointer flex items-center"
+                    aria-label="حساب کاربری"
+                >
                     <Avatar size={32} {...avatarProps} />
                 </div>
             }
@@ -44,10 +43,10 @@ const _UserDropdown = () => {
                     <Avatar {...avatarProps} />
                     <div>
                         <div className="font-bold text-gray-900 dark:text-gray-100">
-                            {userName || 'Anonymous'}
+                            {user.userName}
                         </div>
                         <div className="text-xs">
-                            {email || 'No email available'}
+                            {user.role && dashboards[user.role].title}
                         </div>
                     </div>
                 </div>
