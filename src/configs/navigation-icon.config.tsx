@@ -1,5 +1,6 @@
 import {
     PiHouseLineDuotone,
+    PiBuildingsDuotone,
     PiArrowsInDuotone,
     PiBookOpenUserDuotone,
     PiBookBookmarkDuotone,
@@ -12,6 +13,7 @@ export type NavigationIcons = Record<string, JSX.Element>
 
 const navigationIcon: NavigationIcons = {
     home: <PiHouseLineDuotone />,
+    schools: <PiBuildingsDuotone />,
     singleMenu: <PiAcornDuotone />,
     collapseMenu: <PiArrowsInDuotone />,
     groupSingleMenu: <PiBookOpenUserDuotone />,

@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:auth": "node --test tests/auth.test.mjs",
+    "test:schools": "node --test tests/schools.test.mjs",
     "prettier": "npx prettier src --check",
     "prettier:fix": "npm run prettier -- --write",
     "lint": "npx eslint",
