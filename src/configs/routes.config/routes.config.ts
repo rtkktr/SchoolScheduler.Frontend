@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { dashboards } from '@/constants/roles.constant'
+import { ADMIN, dashboards } from '@/constants/roles.constant'
 import authRoute from './authRoute'
 import othersRoute from './othersRoute'
 import type { Routes } from '@/@types/routes'
@@ -16,5 +16,17 @@ export const protectedRoutes: Routes = [
         authority: [role],
         meta: { header: { title } },
     })),
+    {
+        key: 'adminSchools',
+        path: '/admin/schools',
+        component: lazy(() => import('@/views/admin/schools')),
+        authority: [ADMIN],
+    },
+    {
+        key: 'academicTemplates',
+        path: '/admin/templates',
+        component: lazy(() => import('@/views/admin/templates')),
+        authority: [ADMIN],
+    },
     ...othersRoute,
 ]

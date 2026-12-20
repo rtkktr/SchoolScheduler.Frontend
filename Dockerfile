@@ -4,7 +4,7 @@ COPY package.json package-lock.json ./
 # The template uses React 19 with a map package declaring React 18 peers.
 RUN --mount=type=cache,target=/root/.npm npm ci --legacy-peer-deps --no-audit --no-fund
 COPY . .
-RUN npm run test:auth && npm run build
+RUN npm run test:auth && npm run test:schools && npm run test:templates && npm run build
 
 FROM nginx:stable-alpine AS web
 COPY nginx.conf /etc/nginx/nginx.conf
