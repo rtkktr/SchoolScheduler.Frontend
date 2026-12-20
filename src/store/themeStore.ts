@@ -40,6 +40,11 @@ export const useThemeStore = create<ThemeState & ThemeAction>()(
         }),
         {
             name: 'theme',
+            version: 1,
+            migrate: (state) => ({
+                ...(state as ThemeState),
+                direction: themeConfig.direction,
+            }),
         },
     ),
 )
