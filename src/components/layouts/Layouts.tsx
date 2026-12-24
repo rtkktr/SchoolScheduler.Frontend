@@ -3,13 +3,17 @@ import Loading from '@/components/shared/Loading'
 import type { CommonProps } from '@/@types/common'
 import { useAuth } from '@/auth'
 import { useThemeStore } from '@/store/themeStore'
+import { useMatch } from 'react-router'
+import { MANAGER, dashboards } from '@/constants/roles.constant'
 import PostLoginLayout from './PostLoginLayout'
 import PreLoginLayout from './PreLoginLayout'
 
 const Layout = ({ children }: CommonProps) => {
     const layoutType = useThemeStore((state) => state.layout.type)
 
-    const { authenticated } = useAuth()
+    const { authenticated, user } = useAuth()
+    const managerPage = useMatch(dashboards[MANAGER].path)
+    const standalone = managerPage && user.role === MANAGER
 
     return (
         <Suspense
@@ -20,7 +24,7 @@ const Layout = ({ children }: CommonProps) => {
             }
         >
             {authenticated ? (
-                <PostLoginLayout layoutType={layoutType}>
+                <PostLoginLayout layoutType={standalone ? 'blank' : layoutType}>
                     {children}
                 </PostLoginLayout>
             ) : (
